@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>specNL</title>
+<meta name="description" content="specNL is a toolchain that turns English specifications into checked separation-logic proof obligations in Iris and Rocq theorems. This showroom indexes its examples by concept (resource context switch, reference across a switch, ownership and sharing, readings as schedules) on systems such as Perennial and x64iris: pick or type a sentence, see what survives each switch, and step through to Iris and Rocq. Similar to a product site with live playgrounds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#4a5160,#a9b0bf);
+--line:light-dark(#dde0e6,#2a303b);--panel:light-dark(#f5f6f8,#171b22);
+--keep:light-dark(#0b4f8a,#7fb6ec);--keepbg:light-dark(#e6eef7,#14263a);
+--lost:light-dark(#c1121f,#ff7a83);--lostbg:light-dark(#fbe9ea,#3a1519);
+--pers:light-dark(#5b6170,#b9bfcc);--persbg:light-dark(#eef0f3,#20252e);
+--key:light-dark(#8a5a00,#f0c060);--keybg:light-dark(#fbf1dc,#33280f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+a{color:var(--keep)}
+pre{overflow-x:auto;margin:0;font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;white-space:pre}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(4vw,16px)}
+nav{border-bottom:1px solid var(--line);background:var(--bg)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding-block:10px}
+nav .brand{font-size:21px;font-weight:700;color:var(--ink);text-decoration:none;margin-right:auto;padding:8px 0}
+nav .links{display:flex;flex-wrap:wrap;gap:2px 16px}
+nav .links a{color:var(--mute);text-decoration:none;font-size:15px;padding:10px 0;border-bottom:2px solid transparent}
+nav .links a:hover{color:var(--ink)}
+nav .links a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:8px 0 12px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 14px}
+h3{font-size:19px;margin:0 0 6px}
+.kicker{color:var(--mute);font-size:15px;margin:22px 0 0}
+.lede{color:var(--mute);max-width:68ch;margin:0 0 22px}
+.band{padding-block:clamp(26px,4vw,52px)}
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+button{font:inherit;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--keep);outline-offset:2px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+/* ask */
+.ask{display:flex;flex-wrap:wrap;gap:10px}
+.ask label{flex:1 1 100%;margin:0}
+.ask input{flex:1 1 420px;font:inherit;font-size:18px;padding:12px 15px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.go{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:0 24px;font-weight:600}
+.sugs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px;align-items:center}
+.sug{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:15px;line-height:1.3}
+.sug[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sug i{font-style:normal;font-size:13px;margin-left:6px}
+.y{color:var(--keep)}.n{color:var(--lost)}
+details.vocab summary{font-weight:400;color:var(--mute);min-height:0;padding:6px 0}
+/* verdict + sentence */
+.verdict{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;border-radius:12px;padding:15px 18px;margin:18px 0 0}
+.verdict.ok{background:var(--keepbg)}.verdict.bad{background:var(--lostbg)}.verdict.unk{background:var(--keybg)}
+.verdict strong{font-size:19px}
+.verdict.ok strong{color:var(--keep)}.verdict.bad strong{color:var(--lost)}.verdict.unk strong{color:var(--key)}
+.verdict span{flex:1 1 380px}
+.fix{background:transparent;border:1.5px solid currentColor;color:var(--lost);border-radius:8px;padding:6px 14px;font-weight:600}
+.sent{display:flex;flex-wrap:wrap;gap:18px 6px;align-items:flex-start;font-size:clamp(20px,2.3vw,25px);line-height:1.3;margin:24px 0 8px}
+.w{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;position:relative}
+.w>b{font-weight:600;border-bottom:3px solid transparent;padding-bottom:2px}
+.w>small{font:13px/1.2 Literata,Georgia,serif;color:var(--mute);white-space:nowrap}
+.w.cross>b{border-color:var(--key)}.w.np-keep>b{border-color:var(--keep)}.w.np-lost>b{border-color:var(--lost)}.w.np-pers>b{border-color:var(--pers)}
+.w.keyw>b{border-color:var(--key);border-bottom-style:double}
+.w.pro>b{border-bottom-style:double;border-color:var(--ink)}.w.pro.dead>b{color:var(--lost);text-decoration:line-through;border-color:var(--lost)}
+.w.unknown>b{background:var(--keybg);border-color:var(--key);border-bottom-style:dashed}
+.w.plain>b{font-weight:400}
+/* diagram */
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;margin:24px 0 0}
+.col{flex:1 1 230px;border:1.5px solid var(--line);border-radius:14px;padding:15px;background:var(--bg)}
+.col h3{font-size:16px;color:var(--mute);font-weight:600;margin-bottom:12px}
+.item{display:flex;align-items:center;gap:10px;border-radius:9px;padding:9px 11px;margin-bottom:8px;font-size:15px;line-height:1.35}
+.item .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.item>span:not(.dot){flex:1 1 auto}
+.item.keep{background:var(--keepbg)}.item.keep .dot{background:var(--keep)}
+.item.named{background:transparent;border:1.5px dashed var(--keep)}.item.named .dot{background:transparent;border:2px solid var(--keep)}
+.item.lost{background:var(--lostbg)}.item.lost .dot{background:var(--lost)}
+.item.pers{background:var(--persbg)}.item.pers .dot{background:var(--pers);border-radius:2px}
+.item.key{background:var(--keybg)}.item.key .dot{background:var(--key);border-radius:2px;transform:rotate(45deg)}
+.item.gone{background:transparent;border:1.5px dashed var(--lost);color:var(--lost)}
+.item.gone .dot{display:none}
+.item.ref{box-shadow:inset 0 0 0 2px var(--ink)}
+.item em{flex:none;font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+.arrowbox{flex:0 0 150px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px 12px;font-size:14px;color:var(--mute)}
+.arrowbox b{color:var(--ink);font-size:16px}
+.arrow{width:100%;height:2px;background:var(--ink);position:relative;margin:10px 0}
+.arrow::after{content:"";position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:9px solid var(--ink);border-right:0}
+@media(max-width:760px){.arrowbox{flex:1 1 100%;padding:14px}.arrow{width:2px;height:28px;margin:6px auto}.arrow::after{right:-5px;top:auto;bottom:-8px;border:6px solid transparent;border-top:9px solid var(--ink);border-bottom:0}}
+/* steps */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.tab{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:15px}
+.tab.off{color:var(--lost);border-style:dashed}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);border-style:solid}
+.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px)}
+.card p{margin:0 0 12px;max-width:62ch}
+details{margin-top:6px;color:var(--mute);font-size:15px}
+summary{cursor:pointer;color:var(--ink);font-weight:600;padding:8px 0;min-height:44px}
+.art{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.art header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.art header button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:0 12px;font-size:14px}
+.art pre{padding:16px}
+.say{margin-top:12px;border-radius:10px;padding:12px 14px;font-size:15px}
+.say.ok{background:var(--keepbg)}.say.bad{background:var(--lostbg)}.say.same{background:var(--persbg)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.pager button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 18px;font-weight:600}
+.pager .next{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pager button:disabled{opacity:.4;cursor:default}
+/* home */
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:36px;align-items:center}
+.flow{border:1.5px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.flow .stage{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 4px;border-bottom:1px solid var(--line)}
+.flow .stage:last-child{border-bottom:0}
+.flow .stage b{font-size:14px;color:var(--mute);font-weight:600}
+.flow .stage div{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.flow .stage:first-child div{font-family:Literata,Georgia,serif;font-size:19px}
+.flow .stage:last-child div{color:var(--keep)}
+@media(max-width:600px){.flow .stage{grid-template-columns:minmax(0,1fr);gap:2px}}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.cta a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;text-decoration:none;font-weight:600}
+.cta a.primary{background:var(--ink);color:var(--bg)}.cta a.second{border:1.5px solid var(--line);color:var(--ink)}
+.demos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.demo{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg);text-decoration:none;color:var(--ink)}
+.demo:hover{border-color:var(--ink)}
+.demo p{margin:0;color:var(--mute);font-size:16px}
+.demo .ex{font-size:17px;color:var(--ink)}
+.demo .go2{margin-top:auto;color:var(--keep);font-weight:600;font-size:15px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px}
+.three p{margin:0;color:var(--mute)}
+.big{font-size:20px;font-weight:600;margin:0 0 6px}
+/* how */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;counter-reset:s}
+.pipe div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.pipe b{display:block;font-size:16px;margin-bottom:4px}
+.pipe span{font-size:14px;color:var(--mute);line-height:1.45;display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.mark{white-space:nowrap;color:var(--keep);font-weight:600}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(prefers-reduced-motion:no-preference){.fade{animation:fade .35s ease both}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="wrap"><a class="brand" href="#home">specNL</a><div class="links" id="links"></div></div></nav>
+<main id="main"></main>
+<footer><div class="wrap"><span>specNL: say it in English, prove it in Iris.</span><span>Preview of the specNL toolchain.</span></div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => (s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const col = (title, items) => ({title, items});
+const arr = (label, sub) => ({arrow:true, label, sub});
+
+/* ---------------------------------------------------------------- demos */
+const W = '[∗ map] b ↦ v ∈ W, b ↦ᵈ v';
+const DEMOS = [
+{ id:'crash', concept:'switch', name:'Crash recovery', system:'Perennial, a verified storage stack in Go',
+  title:'What survives a crash?',
+  lede:'Write a claim about a storage system. specNL checks it against the system’s own rules, explains why it holds or cannot, and turns a sound claim into an Iris proof obligation over Perennial.',
+  card:'Durable blocks survive a crash, the cache does not, and “its” can only point at what survived.',
+  sample:'After a crash, every block the transaction wrote durably still holds its value.',
+  vocab:'after a two crash crashes every block the transaction wrote durably in cache still holds its value disk size is known',
+  declare:{plain:'The document starts with the ground rules: what a generation is, which blocks are durable or volatile, which facts are persistent, and what a crash keeps.',
+    deep:'Each declaration adds a mode, a constructor or a named step to the signature Σ. The crash step uses up the owned key NC(g) and makes NC(g+1); Σ is key-linear, so no derivation uses one crash token twice.',
+    code:'A generation is a context.\nA block is durable or volatile.\nThe disk size is persistent.\nA crash moves to the next generation;\n  only durable blocks survive.\n\nmodes  Dur(g)  Vol(g)  Pers   key NC(g)\ncrash_g : Dur(g) ⊙ Vol(g) ⊙ NC(g)\n        ⇒ Dur(g+1) ⊙ NC(g+1)'},
+  grammar:{plain:'From the declarations specNL generates the grammar. Durable blocks, volatile blocks and persistent facts are three kinds of noun phrase, and “after a crash” moves the rest of the sentence one generation forward.',
+    deep:'An abstract categorial grammar 𝒜(Σ): one noun-phrase type per mode, one adverbial per crossing, plus content words; one lexicon to English, one to DLK.',
+    code:'durably           : (np → s) → (np_Dur → s)\nin the cache      : n → np_Vol\nthe disk size     : np_Pers\nafter a crash     : s at g+1 → s at g\nafter two crashes : s at g+2 → s at g\nits               : pronoun; its referent must\n                    reach the current generation'},
+  ex:[
+  { id:'durable', short:'written durably', ok:true,
+    text:'After a crash, every block the transaction wrote durably still holds its value.',
+    say:'The crash carries durable blocks into the next generation, so “its” still has something to point to, and the values are still there.',
+    words:[['After a crash','cross','moves to g+1'],['every block the transaction wrote durably','np-keep','durable blocks'],['still holds','plain',''],['its','pro','→ each such block'],['value.','plain','']],
+    diagram:[col('Before · generation g',[['keep','Blocks written durably','b'],['lost','Cache entries',''],['pers','Disk size (persistent)',''],['key','Crash token NC(g)','']]),
+      arr('crash','uses NC(g), keeps durable and persistent, drops the cache'),
+      col('After · generation g+1',[['keep ref','Blocks written durably','its → b'],['gone','Cache entries: gone',''],['pers','Disk size (persistent)',''],['key','Crash token NC(g+1)','']])],
+    parsePlain:'“After a crash” covers the whole claim, “every … durably” picks out the blocks, and “its” points back to each. “Durably” makes them noun phrases of the durable kind.',
+    parse:'after_crash\n  (every (λb. block b ∧ durably (wrote txn) b)\n         (λb. still (holds b (its b value))))\n\nb : np_Dur, introduced at generation g',
+    checkPlain:'The blocks were introduced before the crash; the claim is about after it. The checker asks one question: does the crash carry them across? Durable blocks are carried, so “its” still points to them. The crash token is used up and a fresh one is made.',
+    check:'b : Block @ Dur(g),    NC(g)\n   ── crash_g  uses NC(g) ──\nb : Block @ Dur(g+1),  NC(g+1)\n⊢ holds b (value b)  at g+1    ✓',
+    iris:'(' + W + ') ∗ NC 1\n  ⊢ post_crash (' + W + ')\n\nb ↦ᵈ v : block b durably holds v\nW       : the blocks written durably\nNC 1    : the whole crash token',
+    irisSay:'“every … durably” is the big ∗ over W, “after a crash” is post_crash, “still holds its value” is the same points-to inside it.',
+    thm:'txn_durable_after_crash' },
+  { id:'no-durably', short:'without “durably”', ok:false, fix:'Add “durably”', fixTo:'durable',
+    text:'After a crash, every block the transaction wrote still holds its value.',
+    say:'Without “durably”, a written block may only be in the volatile cache, and a crash wipes the cache. “its” would point at something that is gone.',
+    words:[['After a crash','cross','moves to g+1'],['every block the transaction wrote','np-lost','may be cached only'],['still holds','plain',''],['its','pro dead','→ nothing left'],['value.','plain','']],
+    diagram:[col('Before · generation g',[['keep','Other durable blocks',''],['lost','Blocks written, maybe only cached','b'],['pers','Disk size (persistent)',''],['key','Crash token NC(g)','']]),
+      arr('crash','uses NC(g), keeps durable and persistent, drops the cache'),
+      col('After · generation g+1',[['keep','Other durable blocks',''],['gone ref','Blocks written, maybe only cached: gone','its → ✗'],['pers','Disk size (persistent)',''],['key','Crash token NC(g+1)','']])],
+    parsePlain:'The sentence is grammatical. Without “durably”, “every block the transaction wrote” is a noun phrase of the volatile kind: the blocks may sit only in the cache.',
+    parse:'after_crash\n  (every (λb. block b ∧ wrote txn b)\n         (λb. still (holds b (its b value))))\n\nb : np_Vol, introduced at generation g',
+    checkPlain:'Same question: does the crash carry these blocks across? It does not, because a crash drops volatile data. After the crash “its” would refer to nothing, so the claim is rejected before any proof is attempted.',
+    check:'b : Block @ Vol(g),    NC(g)\n   ── crash_g  uses NC(g) ──\n    —                    NC(g+1)\n   (crash_g has no case for Vol)\n✗ its b : nothing carries b to g+1' },
+  { id:'two-crashes', short:'after two crashes', ok:true,
+    text:'After two crashes, every block the transaction wrote durably still holds its value.',
+    say:'Each crash carries the durable blocks one generation further and uses up one crash token, so after two crashes they are still there.',
+    words:[['After two crashes','cross','moves to g+2'],['every block the transaction wrote durably','np-keep','durable blocks'],['still holds','plain',''],['its','pro','→ each such block'],['value.','plain','']],
+    diagram:[col('Before · generation g',[['keep','Blocks written durably','b'],['lost','Cache entries',''],['key','Crash token NC(g)','']]),
+      arr('crash','uses NC(g)'),
+      col('Generation g+1',[['keep','Blocks written durably','b'],['gone','Cache entries: gone',''],['key','Crash token NC(g+1)','']]),
+      arr('crash','uses NC(g+1)'),
+      col('Generation g+2',[['keep ref','Blocks written durably','its → b'],['gone','Cache entries: gone',''],['key','Crash token NC(g+2)','']])],
+    parsePlain:'“After two crashes” is two steps forward; the rest reads as before, with durable blocks.',
+    parse:'after_crash (after_crash\n  (every (λb. block b ∧ durably (wrote txn) b)\n         (λb. still (holds b (its b value)))))\n\nb : np_Dur, introduced at generation g',
+    checkPlain:'The checker follows the blocks through both crashes. Each crash carries them and uses one token, which is re-made for the next generation, so the second crash has its own token to use.',
+    check:'b : Block @ Dur(g),    NC(g)\n   ── crash_g    uses NC(g) ──\nb : Block @ Dur(g+1),  NC(g+1)\n   ── crash_g+1  uses NC(g+1) ──\nb : Block @ Dur(g+2),  NC(g+2)\n⊢ holds b (value b)  at g+2    ✓',
+    iris:'(' + W + ') ∗ NC 1\n  ⊢ post_crash (post_crash (' + W + '))\n\nNC 1 is re-made inside each post_crash',
+    irisSay:'Two crashes are two nested post_crash modalities; nothing else changes.',
+    thm:'txn_durable_after_two_crashes' },
+  { id:'cache', short:'blocks in the cache', ok:false, fix:'Talk about durable blocks instead', fixTo:'durable',
+    text:'After a crash, every block in the cache still holds its value.',
+    say:'Cache blocks are volatile, and a crash does not carry them across. After the crash, “its” has nothing to refer to.',
+    words:[['After a crash','cross','moves to g+1'],['every block in the cache','np-lost','volatile blocks'],['still holds','plain',''],['its','pro dead','→ nothing left'],['value.','plain','']],
+    diagram:[col('Before · generation g',[['keep','Durable blocks',''],['lost','Blocks in the cache','b'],['key','Crash token NC(g)','']]),
+      arr('crash','uses NC(g), drops the cache'),
+      col('After · generation g+1',[['keep','Durable blocks',''],['gone ref','Blocks in the cache: gone','its → ✗'],['key','Crash token NC(g+1)','']])],
+    parsePlain:'“In the cache” makes the blocks a noun phrase of the volatile kind.',
+    parse:'after_crash\n  (every (λb. block b ∧ in_cache b)\n         (λb. still (holds b (its b value))))\n\nb : np_Vol, introduced at generation g',
+    checkPlain:'The crash has no case for volatile blocks, so nothing carries them to the next generation and “its” cannot be resolved.',
+    check:'b : Block @ Vol(g),    NC(g)\n   ── crash_g  uses NC(g) ──\n    —                    NC(g+1)\n✗ its b : nothing carries b to g+1' },
+  { id:'disk-size', short:'the disk size', ok:true,
+    text:'After a crash, the disk size is still known.',
+    say:'The disk size is a persistent fact: it holds in every generation, so it is available after the crash without being carried.',
+    words:[['After a crash','cross','moves to g+1'],['the disk size','np-pers','persistent fact'],['is still known.','plain','']],
+    diagram:[col('Before · generation g',[['pers','Disk size (persistent)','d'],['lost','Cache entries',''],['key','Crash token NC(g)','']]),
+      arr('crash','uses NC(g); persistent facts are not touched'),
+      col('After · generation g+1',[['pers ref','Disk size (persistent)','still known'],['gone','Cache entries: gone',''],['key','Crash token NC(g+1)','']])],
+    parsePlain:'“The disk size” is a noun phrase of the persistent kind.',
+    parse:'after_crash (still (known disk_size))\n\ndisk_size : np_Pers',
+    checkPlain:'A persistent fact needs no carrying: it holds in every generation. The crash still uses its token, but the disk size is untouched.',
+    check:'d : Size @ Pers,  NC(g)\n   ── crash_g  uses NC(g) ──\nd : Size @ Pers,  NC(g+1)\n⊢ known d  at g+1    ✓',
+    iris:'disk_size n ∗ NC 1\n  ⊢ post_crash (disk_size n)\n\ndisk_size n is persistent (□): it needs no token',
+    irisSay:'“After a crash” is post_crash; the persistent fact passes through unchanged.',
+    thm:'disk_size_after_crash' } ] },
+
+{ id:'address', concept:'switch', name:'Address-space switch', system:'x64iris, x86-64 page tables in Iris',
+  title:'What survives a page-table switch?',
+  lede:'An operating system moves between address spaces by writing the cr3 register. specNL tracks which mappings are current, which are kept under their own root, and who owns the register that makes the switch.',
+  card:'A switch keeps the old mappings under their own root, and only the owner of cr3 may switch.',
+  sample:'After switching to the kernel table, every user mapping is still kept under the user table.',
+  vocab:'after switching to the kernel user table and back every mapping is still kept under translates two threads switch at once',
+  declare:{plain:'The rules: a page-table root is a place; a mapping lives under a root; the current root is the one in cr3; switching writes cr3, and the old root’s mappings are kept under that root’s name.',
+    deep:'Modes At(r) for each root r, the view constructor ⟨r⟩ for “kept under r”, and the owned key CR3(r). switch(r2→r1) consumes CR3(r2) and produces CR3(r1). One cr3 per core, so CR3 is linear.',
+    code:'A page-table root is a context.\nA mapping lives under a root.\nSwitching writes cr3; it needs cr3.\nAfter a switch, the old mappings are kept\n  under their own root.\n\nmodes  At(r)   view ⟨r⟩   key CR3(r)\nswitch(r2→r1) : At(r2) ⊙ CR3(r2)\n              ⇒ ⟨r2⟩At(r2) ⊙ CR3(r1)'},
+  grammar:{plain:'The generated grammar has noun phrases for current mappings and for mappings kept under a named root, and “after switching to …” moves the sentence to the new root.',
+    deep:'𝒜(Σ) gets np_At and np_Kept(r), a modifier “under the … table” for the view ⟨r⟩, and one adverbial per switch.',
+    code:'user mapping            : np_At(user)\nunder the user table    : np → np_Kept(user)\nafter switching to X    : s at X → s at here\nand back                : composes two switches\ntranslates              : np_At(current) → s\nis kept under T         : np_Kept(T) → s'},
+  ex:[
+  { id:'kept', short:'kept under its root', ok:true,
+    text:'After switching to the kernel table, every user mapping is still kept under the user table.',
+    say:'The switch does not destroy the user mappings: it moves them under their own root’s name, where they are still there.',
+    words:[['After switching to the kernel table','cross','moves to root r1'],['every user mapping','np-keep','current under r2'],['is still kept','plain',''],['under the user table.','np-pers','named root r2']],
+    diagram:[col('Current root: user table (r2)',[['keep','User mappings','m'],['named','Kernel mappings, under r1',''],['key','cr3 = r2','']]),
+      arr('switch to r1','writes cr3, uses CR3(r2)'),
+      col('Current root: kernel table (r1)',[['named ref','User mappings, under r2','still kept'],['keep','Kernel mappings',''],['key','cr3 = r1','']])],
+    parsePlain:'“After switching to the kernel table” moves the claim to root r1; “every user mapping” starts as current under r2; “kept under the user table” names root r2.',
+    parse:'after_switch r1\n  (every (λm. user_mapping m)\n         (λm. still (kept_under r2 m)))\n\nm : np_At(r2), introduced at root r2',
+    checkPlain:'The switch carries current mappings of r2 to “kept under r2”. The claim asks exactly for that, so it checks. The register key CR3(r2) is used and CR3(r1) is made.',
+    check:'m : Map @ At(r2),       CR3(r2)\n   ── switch(r2→r1)  uses CR3(r2) ──\nm : Map @ ⟨r2⟩At(r2),   CR3(r1)\n⊢ kept_under r2 m  at r1    ✓',
+    iris:'{ [r1] P ∗ Q ∗ cr3 ↦ r2 }\n  mov cr3, r1\n{ P ∗ [r2] Q ∗ cr3 ↦ r1 }\n\n[r] Q : Q evaluated at root r\nQ     : the user mappings',
+    irisSay:'This is the switch rule of x64iris: the old mappings come out as [r2] Q, kept under their own root.',
+    thm:'user_kept_after_switch' },
+  { id:'translates', short:'“still translates”', ok:false, fix:'Say “is still kept under the user table”', fixTo:'kept',
+    text:'After switching to the kernel table, every user mapping still translates.',
+    say:'“Translates” means the hardware uses the mapping now, but after the switch the current root is the kernel table. The user mappings are kept under their own root, not current.',
+    words:[['After switching to the kernel table','cross','moves to root r1'],['every user mapping','np-keep','current under r2'],['still translates.','np-lost','needs: current root']],
+    diagram:[col('Current root: user table (r2)',[['keep','User mappings','m'],['key','cr3 = r2','']]),
+      arr('switch to r1','writes cr3, uses CR3(r2)'),
+      col('Current root: kernel table (r1)',[['named','User mappings, under r2','not current'],['gone ref','User mappings as current translations','✗'],['key','cr3 = r1','']])],
+    parsePlain:'Grammatical, but “translates” asks for a mapping of the current root.',
+    parse:'after_switch r1\n  (every (λm. user_mapping m)\n         (λm. still (translates m)))\n\ntranslates : np_At(current) → s',
+    checkPlain:'After the switch, m is at ⟨r2⟩At(r2), kept under r2. Nothing carries it back to At(r1), the current root, without another switch, so “translates” cannot apply.',
+    check:'m : Map @ At(r2),       CR3(r2)\n   ── switch(r2→r1)  uses CR3(r2) ──\nm : Map @ ⟨r2⟩At(r2),   CR3(r1)\n✗ translates m needs m @ At(r1)' },
+  { id:'and-back', short:'switch and back', ok:true,
+    text:'After switching to the kernel table and back, every user mapping still translates.',
+    say:'Two switches in a row: away to the kernel table and back to the user table. The register key is used twice, one switch after the other, and the user mappings are current again.',
+    words:[['After switching to the kernel table and back','cross','r2 → r1 → r2'],['every user mapping','np-keep','current under r2'],['still translates.','plain','']],
+    diagram:[col('Root r2 (user)',[['keep','User mappings','m'],['key','cr3 = r2','']]),
+      arr('switch to r1','uses CR3(r2)'),
+      col('Root r1 (kernel)',[['named','User mappings, under r2','m'],['key','cr3 = r1','']]),
+      arr('switch back','uses CR3(r1)'),
+      col('Root r2 (user)',[['keep ref','User mappings','translates'],['key','cr3 = r2','']])],
+    parsePlain:'“And back” composes the switch with its return.',
+    parse:'after_switch r1 (after_switch r2\n  (every (λm. user_mapping m)\n         (λm. still (translates m))))',
+    checkPlain:'The first switch moves m under r2’s name; the switch back opens that name again, making m current. Each switch uses the register key once, in order.',
+    check:'m : Map @ At(r2),       CR3(r2)\n   ── switch(r2→r1)  uses CR3(r2) ──\nm : Map @ ⟨r2⟩At(r2),   CR3(r1)\n   ── switch(r1→r2)  uses CR3(r1) ──\nm : Map @ At(r2),       CR3(r2)\n⊢ translates m    ✓',
+    iris:'{ Q ∗ cr3 ↦ r2 }\n  mov cr3, r1 ; mov cr3, r2\n{ Q ∗ cr3 ↦ r2 }',
+    irisSay:'Composing the switch rule with itself: the mappings are current again.',
+    thm:'user_translates_after_round_trip' },
+  { id:'two-threads', short:'two threads at once', ok:false, fix:'Switch one thread at a time', fixTo:'and-back',
+    text:'Two threads switch to the kernel table at once.',
+    say:'Each switch needs the cr3 register, and there is one per core. Two simultaneous switches would need the key twice, which the system’s rules forbid.',
+    words:[['Two threads','np-keep','two agents'],['switch to the kernel table','keyw','each needs cr3'],['at once.','np-lost','same key, twice']],
+    diagram:[col('One core',[['key','cr3 register (one)','CR3'],['keep','Thread A','wants CR3'],['keep','Thread B','wants CR3']]),
+      arr('two switches','both need CR3'),
+      col('Would need',[['gone ref','Two copies of CR3','✗'],['key','Only one exists','']])],
+    parsePlain:'Grammatical: a plural subject with “at once” shares one switch event between two threads.',
+    parse:'at_once (two threads) (λt. switch t r1)\n\nshared argument: the switch, and its key',
+    checkPlain:'Sharing an argument between two agents needs a copy of it. CR3 is an owned key, and the signature is key-linear, so it cannot be copied. The sentence is rejected for the same reason the program would race.',
+    check:'CR3(r2)  ⊢  CR3(r2) ⊙ CR3(r2) ?\n✗ no derivable step copies an owned key\n  (key-count: #CR3 cannot grow)' } ] },
+
+{ id:'pronouns', concept:'reference', name:'Pronouns in a discourse', system:'English discourse (linguistics)',
+  title:'When can a pronoun point back?',
+  lede:'Linguists ask when a pronoun can refer to something mentioned earlier. specNL answers with the same rule it uses for crashes: a referent is reachable only if every context change since it was introduced carries it across.',
+  card:'“A wolf might come in. It would growl.” is fine; “It growls.” is not. Same rule as crash survival.',
+  sample:'A wolf might come in. It would growl.',
+  vocab:'a wolf might come in it would growl growls no block is durable holds its value every transaction writes transaction wrote durably still there after crash',
+  declare:{plain:'The discourse has its own places: the actual world, possibilities opened by “might”, the inside of a negation, the scope of “every”. Moving out of them is a context change, like a crash.',
+    deep:'A discourse signature Σ_disc: modes for the actual context, modal bases and quantifier scopes; “would” supplies the key that re-enters a modal base; negation and universal scope have no step that carries their referents out.',
+    code:'The actual world is a context.\n“might” opens a possibility.\n“would” continues that possibility.\n“no” and “every” open closed scopes.\n\nmodes  Act   Poss(m)   Neg   Scope\nwould(m) : Act ⊙ K(m) ⇒ Poss(m)\n(no step carries Neg or Scope out)'},
+  grammar:{plain:'The grammar treats “might”, “would”, “no” and “every” as context words, and every pronoun as a request: find a referent that the steps since then have carried here.',
+    deep:'The same generation from Σ: one noun-phrase type per mode, one constant per crossing; pronouns are typed by where their antecedent must be reachable.',
+    code:'might VP       : opens Poss(m), returns its key K(m)\nwould VP       : uses K(m), continues in Poss(m)\nno N VP        : closed scope Neg\nevery N VP     : closed scope Scope\nit             : pronoun; antecedent must\n                 reach the current context'},
+  ex:[
+  { id:'wolf-would', short:'“It would growl.”', ok:true,
+    text:'A wolf might come in. It would growl.',
+    say:'“Might” puts the wolf in a possibility; “would” continues in that same possibility, so “it” can find the wolf there.',
+    words:[['A wolf','np-keep','in Poss(m)'],['might come in.','cross','opens Poss(m)'],['It','pro','→ the wolf'],['would growl.','keyw','re-enters Poss(m)']],
+    diagram:[col('Actual world',[['key','Key K(m) for the possibility',''],['pers','(no wolf here)','']]),
+      arr('might','opens Poss(m)'),
+      col('Possibility m',[['keep','A wolf comes in','w']]),
+      arr('would','uses K(m)'),
+      col('Possibility m, continued',[['keep ref','The wolf','it → w']])],
+    parsePlain:'Two sentences; “it” is a pronoun looking for an antecedent; “would” is the context word that continues the possibility.',
+    parse:'might m (∃w. wolf w ∧ comes_in w) ;\nwould m (growls (it))\n\nw : np in Poss(m)',
+    checkPlain:'The wolf lives in the possibility m. “Would” uses the key from “might” to step back into m, which carries w along, so “it” resolves to w.',
+    check:'w : Wolf @ Poss(m),   K(m)\n   ── would(m)  uses K(m) ──\nw : Wolf @ Poss(m)\n⊢ growls w  in Poss(m)    ✓',
+    irisLabel:'Meaning (no system claim)',
+    iris:'Poss(m) ⊨ ∃w. wolf w ∧ comes_in w ∧ growls w\n\nThis is a discourse, not a program:\nits meaning is the derivation itself.',
+    irisSay:'Linguistic sentences stop at the meaning; there is nothing to send to Iris.',
+    thm:'wolf_would_growl' },
+  { id:'wolf-growls', short:'“It growls.”', ok:false, fix:'Use “would”', fixTo:'wolf-would',
+    text:'A wolf might come in. It growls.',
+    say:'“It growls” is about the actual world, but the wolf only exists in the possibility opened by “might”. Nothing carries it out.',
+    words:[['A wolf','np-keep','in Poss(m)'],['might come in.','cross','opens Poss(m)'],['It','pro dead','→ nothing here'],['growls.','plain','actual world']],
+    diagram:[col('Possibility m',[['keep','A wolf comes in','w']]),
+      arr('back to actual','no step carries w out'),
+      col('Actual world',[['gone ref','The wolf','it → ✗']])],
+    parsePlain:'Grammatical, but without “would” the second sentence is back in the actual world.',
+    parse:'might m (∃w. wolf w ∧ comes_in w) ;\ngrowls (it)\n\nit : must reach Act',
+    checkPlain:'There is no step from Poss(m) back to the actual world that carries the wolf, just as a crash has no step that carries the cache. “It” cannot resolve.',
+    check:'w : Wolf @ Poss(m)\n   (no step Poss(m) ⇒ Act carries w)\n✗ it : no antecedent in Act' },
+  { id:'no-block', short:'after “no”', ok:false, fix:'Say what is durable', fixTo:'bridge',
+    text:'No block is durable. It holds its value.',
+    say:'“No” opens a closed scope: a referent introduced inside a negation is never available afterwards.',
+    words:[['No block','np-lost','inside Neg'],['is durable.','plain',''],['It','pro dead','→ nothing'],['holds its value.','plain','']],
+    diagram:[col('Inside “no”',[['lost','A block (denied)','b']]),
+      arr('end of scope','Neg carries nothing out'),
+      col('After the sentence',[['gone ref','The block','it → ✗']])],
+    parsePlain:'“No block” introduces a referent inside a negation.',
+    parse:'no (λb. block b) (λb. durable b) ;\nholds (it) (its value)',
+    checkPlain:'The negation has no carrying step at all, so “it” has nothing to point to. This is the textbook DRT prediction, here as an instance of the one rule.',
+    check:'b : Block @ Neg\n   (Neg has no outgoing carrier)\n✗ it : no antecedent' },
+  { id:'bridge', short:'from words to systems', ok:true,
+    text:'A transaction wrote a block durably. It is still there after a crash.',
+    say:'The pronoun and the data meet: “it” reaches across the crash exactly because the block is durable.',
+    words:[['A transaction wrote a block durably.','np-keep','b : Dur(g)'],['It','pro','→ the block'],['is still there','plain',''],['after a crash.','cross','moves to g+1']],
+    diagram:[col('Generation g',[['keep','The block, written durably','b'],['key','Crash token NC(g)','']]),
+      arr('crash','uses NC(g)'),
+      col('Generation g+1',[['keep ref','The block','it → b'],['key','Crash token NC(g+1)','']])],
+    parsePlain:'A discourse sentence and a systems sentence, joined by a pronoun.',
+    parse:'∃b. block b ∧ durably (wrote txn) b ;\nafter_crash (still (there (it)))',
+    checkPlain:'One rule, two readings: the crash carries the durable block, and so the pronoun reaches it.',
+    check:'b : Block @ Dur(g),    NC(g)\n   ── crash_g  uses NC(g) ──\nb : Block @ Dur(g+1),  NC(g+1)\n⊢ there b  at g+1    ✓',
+    iris:'b ↦ᵈ v ∗ NC 1 ⊢ post_crash (b ↦ᵈ v)',
+    irisSay:'The same Iris shape as the crash demo, reached from a discourse.',
+    thm:'written_block_there_after_crash' } ] },
+
+{ id:'sharing', concept:'ownership', name:'Sharing blocks, facts and keys', system:'Perennial, a verified storage stack in Go',
+  title:'What can two people share?',
+  lede:'In English, one noun can serve two verbs: “the reader and the writer both know the disk size”. specNL predicts when that is allowed: only when the shared thing is a persistent fact, never when it is an owned resource.',
+  card:'Two parties can share a fact, never an owned block or key. Grammar and separation logic agree.',
+  sample:'The reader and the writer both know the disk size.',
+  vocab:'the reader and writer both know disk size own block owns knows its address crash handlers use token',
+  declare:{plain:'The same system rules as the crash demo: blocks are owned, the disk size and a block’s address are persistent facts, and the crash token is an owned key.',
+    deep:'Copying is a transformation x ⇒ x ⊙ x. A key-linear signature allows it only at modes that are not owned: persistent facts may be copied, owned resources and keys may not.',
+    code:'A block is owned by whoever writes it.\nThe disk size is persistent.\nA block’s address is persistent.\nThe crash token is a key.\n\ncopy : Pers ⇒ Pers ⊙ Pers\n(no copy for Own or for keys)'},
+  grammar:{plain:'Coordination (“the reader and the writer both …”) shares one argument between two verbs. The generated grammar types that sharing as a copy, so it needs a copyable thing.',
+    deep:'Shared arguments elaborate to the copy transformation at the argument’s mode; it exists only where the mode admits contraction.',
+    code:'X and Y both V O  : needs  O ⇒ O ⊙ O\nknow              : np_Pers → np → s\nown               : np_Own  → np → s\nuse               : np_Key  → np → s'},
+  ex:[
+  { id:'know-size', short:'both know a fact', ok:true,
+    text:'The reader and the writer both know the disk size.',
+    say:'The disk size is a persistent fact, so it can be in two places at once: each party gets its own copy.',
+    words:[['The reader and the writer','np-keep','two parties'],['both know','plain','shared verb'],['the disk size.','np-pers','persistent: copyable']],
+    diagram:[col('Before',[['pers','Disk size','d']]),
+      arr('share','copy d'),
+      col('After',[['pers ref','Reader knows the disk size','d'],['pers ref','Writer knows the disk size','d']])],
+    parsePlain:'“Both” shares the object between the two subjects.',
+    parse:'both (reader, writer) (λx. know x disk_size)\n\nshared: disk_size : np_Pers',
+    checkPlain:'Sharing needs a copy of the disk size. Persistent facts may be copied, so the sentence checks.',
+    check:'d : Size @ Pers\n   ── copy ──\nd : Size @ Pers ⊙ d : Size @ Pers    ✓',
+    iris:'disk_size n ⊢ disk_size n ∗ disk_size n\n\nholds because disk_size n is persistent',
+    irisSay:'In Iris, persistent propositions duplicate: the grammar’s copy is Iris’s □.',
+    thm:'disk_size_shared' },
+  { id:'own-block', short:'both own a block', ok:false, fix:'Let one own it, the other know its address', fixTo:'own-and-address',
+    text:'The reader and the writer both own the block.',
+    say:'A block is owned: it cannot be in two places at once. Sharing it would need a copy, and owned resources have none.',
+    words:[['The reader and the writer','np-keep','two parties'],['both own','plain','shared verb'],['the block.','np-lost','owned: not copyable']],
+    diagram:[col('Before',[['keep','The block','b']]),
+      arr('share','copy b?'),
+      col('Would need',[['gone ref','A second copy of the block','✗']])],
+    parsePlain:'Grammatical: the same shape as the previous sentence.',
+    parse:'both (reader, writer) (λx. own x block)\n\nshared: block : np_Own',
+    checkPlain:'There is no copy step for owned blocks, so the shared argument cannot be split between two owners. The rejection is the separation-logic fact b ↦ v ∗ b ↦ v ⊢ False, found from the English.',
+    check:'b : Block @ Own\n   (no copy at Own)\n✗ both: cannot share an owned argument' },
+  { id:'own-and-address', short:'one owns, one knows', ok:true,
+    text:'The reader owns the block and the writer knows its address.',
+    say:'The block goes to one party; what the other gets is its address, a persistent fact. Nothing owned is shared.',
+    words:[['The reader owns the block','np-keep','owned, once'],['and the writer knows','plain',''],['its','pro','→ the block'],['address.','np-pers','persistent']],
+    diagram:[col('Before',[['keep','The block','b'],['pers','Its address','a']]),
+      arr('split','b to one, a copied'),
+      col('After',[['keep ref','Reader owns the block','b'],['pers ref','Writer knows its address','a']])],
+    parsePlain:'Two clauses; “its” points to the block, but only its address is used.',
+    parse:'own reader block ∧ know writer (address (it))',
+    checkPlain:'The block is used once; its address is persistent and may be used again. Both checks pass.',
+    check:'b : Block @ Own,  a : Addr @ Pers\n⊢ own reader b ⊙ know writer a    ✓',
+    iris:'b ↦ v ∗ addr_of b a\n  ⊢ (b ↦ v) ∗ (addr_of b a)',
+    irisSay:'Ownership splits, knowledge is shared: exactly separation logic’s ∗.',
+    thm:'owner_and_address' },
+  { id:'token', short:'both use the crash token', ok:false, fix:'Give the token to one handler', fixTo:'own-and-address',
+    text:'Both crash handlers use the crash token.',
+    say:'The crash token is a key. Keys cannot be copied, so two handlers cannot both use it.',
+    words:[['Both crash handlers','np-keep','two parties'],['use','plain','shared verb'],['the crash token.','keyw','owned key']],
+    diagram:[col('Before',[['key','Crash token NC','one']]),
+      arr('share','copy NC?'),
+      col('Would need',[['gone ref','Two crash tokens','✗']])],
+    parsePlain:'Grammatical; the token is shared between two subjects.',
+    parse:'both (handler1, handler2) (λh. use h crash_token)',
+    checkPlain:'The signature is key-linear: no derivable step increases the number of crash tokens. The sentence would describe a crash being counted twice.',
+    check:'NC(g)  ⊢  NC(g) ⊙ NC(g) ?\n✗ key-count: #NC cannot grow' } ] },
+
+{ id:'readings', concept:'readings', name:'Scope ambiguity', system:'Perennial, a verified storage stack in Go',
+  title:'One sentence, two programs',
+  lede:'Some sentences have two readings. specNL does not pick one: it finds both, shows them as two different orders of steps, and gives each its own proof obligation.',
+  card:'“A transaction commits after every crash” has two readings, and they are two different schedules.',
+  sample:'A transaction commits after every crash.',
+  vocab:'a transaction commits after every crash',
+  declare:{plain:'Commits and crashes are both context changes, with their own keys. The order in which they happen is a schedule.',
+    deep:'Each reading of a sentence is its own abstract term, hence its own derivation. When readings differ in the order of crossings, their derivations record different schedules, and the proof-relevant model tells them apart.',
+    code:'A commit moves the current snapshot on.\nA crash moves to the next generation.\n\ncommit_s : Cur(s) ⊙ K_txn ⇒ Cur(s+1) ⊙ K_txn\ncrash_g  : … ⊙ NC(g) ⇒ … ⊙ NC(g+1)'},
+  grammar:{plain:'“A” and “every” are quantifiers; which one is outermost is not fixed by the words. The parser returns every arrangement.',
+    deep:'Two abstract terms of type s, one per scope order; the lexicon sends each to its own DLK derivation.',
+    code:'a N VP       : ∃ over N\nevery N      : ∀ over N\nafter X      : orders the commit after X'},
+  ex:[
+  { id:'two-readings', short:'ambiguous sentence', ok:true,
+    text:'A transaction commits after every crash.',
+    say:'Two readings, both checked: one transaction that commits after all the crashes, or a (possibly different) transaction after each crash. They are two different schedules and two different obligations.',
+    words:[['A transaction','np-keep','∃ — scope?'],['commits','plain',''],['after every crash.','cross','∀ — scope?']],
+    diagram:[col('Reading 1: one transaction',[['key','crash, crash, … crash',''],['keep ref','then one commit','t']]),
+      arr('versus','different schedules'),
+      col('Reading 2: one per crash',[['key','crash',''],['keep ref','commit','t₁'],['key','crash',''],['keep ref','commit','t₂']])],
+    parsePlain:'The parser finds two abstract terms: ∃ outside ∀, and ∀ outside ∃.',
+    parse:'reading 1:  ∃t. ∀c. after c (commits t)\nreading 2:  ∀c. ∃t. after c (commits t)',
+    checkPlain:'Both readings check. Their derivations are different: in the first, all crash steps come before the single commit; in the second, commits interleave with crashes. The model keeps them apart.',
+    check:'reading 1:  crash ; crash ; … ; commit    ✓\nreading 2:  crash ; commit ; crash ; commit …    ✓\nderivations differ  ⇒  meanings differ',
+    iris:'reading 1:\n  ∃t. ∀c. after c → commits t\nreading 2:\n  ∀c. after c → ∃t. commits t\n\ntwo obligations; you choose which you mean',
+    irisSay:'specNL hands you both and asks which one you meant, instead of silently choosing. Shown: the Rocq file for reading 1; reading 2 gets its own.',
+    thm:'commit_after_every_crash_r1' },
+  { id:'one-reading', short:'disambiguated', ok:true,
+    text:'After every crash, a transaction commits.',
+    say:'Putting “after every crash” first fixes the scope: one reading, a commit after each crash.',
+    words:[['After every crash,','cross','∀ outside'],['a transaction','np-keep','∃ inside'],['commits.','plain','']],
+    diagram:[col('Generation g',[['key','crash','']]),
+      arr('then','commit'),
+      col('Generation g+1',[['keep ref','a transaction commits','t₁']]),
+      arr('and again','each crash'),
+      col('Generation g+2',[['keep ref','a transaction commits','t₂']])],
+    parsePlain:'Word order fixes the scope; the parser returns one term.',
+    parse:'∀c. after c (∃t. commits t)',
+    checkPlain:'One derivation, interleaving each crash with a commit.',
+    check:'crash ; commit ; crash ; commit …    ✓',
+    iris:'∀c. after c → ∃t. commits t',
+    irisSay:'One reading, one obligation.',
+    thm:'commit_after_each_crash' } ] }
+];
+
+/* ---------------------------------------------------------------- state */
+const CONCEPTS = [
+  {id:'switch', name:'Resource context switch',
+   blurb:'A resource lives in a context: a crash generation, an address space. A switch moves to another context and uses up an owned key; specNL tracks exactly what each switch carries across, and rejects claims about what it does not.'},
+  {id:'reference', name:'Reference across a switch',
+   blurb:'A pronoun refers back to something introduced earlier. It can do so only if every switch since then carried its referent across: the same rule that decides whether a resource survives.'},
+  {id:'ownership', name:'Ownership and sharing',
+   blurb:'Owned resources and keys cannot be in two places at once; persistent facts can. When English shares one thing between two parties, specNL checks that it may be copied.'},
+  {id:'readings', name:'Readings as schedules',
+   blurb:'An ambiguous sentence is several programs. Each reading orders the switches differently, and each gets its own derivation and its own proof obligation.'}
+];
+const conceptOf = d => CONCEPTS.find(c => c.id === d.concept);
+const S = {page:'home', ex:{}, step:{}, unknown:{}};
+DEMOS.forEach(d => { S.ex[d.id] = 0; S.step[d.id] = 3; S.unknown[d.id] = null; });
+const PAGES = ['home', 'examples', ...DEMOS.map(d => d.id), 'how'];
+
+function links() {
+  const inEx = S.page === 'examples' || DEMOS.some(d => d.id === S.page);
+  $('links').innerHTML = '<a href="#examples"' + (inEx ? ' aria-current="page"' : '') + '>Examples</a>' +
+    CONCEPTS.map(c => '<a href="#examples-' + c.id + '">' + esc(c.name) + '</a>').join('') +
+    '<a href="#how"' + (S.page === 'how' ? ' aria-current="page"' : '') + '>How it works</a>';
+}
+
+/* ---------------------------------------------------------------- examples index */
+function card(d) {
+  return '<a class="demo" href="#' + d.id + '"><span class="note" style="margin:0">' + esc(d.system) + '</span><b style="font-size:20px">' + esc(d.name) + '</b><p>' + esc(d.card) + '</p><p class="ex">“' + esc(d.sample) + '”</p><span class="go2">' + d.ex.length + ' examples · open →</span></a>';
+}
+function examples() {
+  return '<section class="band"><div class="wrap"><p class="kicker">Examples</p><h1>Examples, by concept</h1>' +
+  '<p class="lede">Each concept is shown on one or more real systems. Every example is live: pick a sentence or type your own, see what crosses each switch, and step through to the Iris statement.</p></div></section>' +
+  CONCEPTS.map((c, i) => '<section class="band' + (i % 2 ? '' : ' alt') + '" id="examples-' + c.id + '"><div class="wrap"><h2>' + esc(c.name) + '</h2><p class="lede">' + esc(c.blurb) + '</p><div class="demos">' +
+    DEMOS.filter(d => d.concept === c.id).map(card).join('') + '</div></div></section>').join('') +
+  '<section class="band" id="examples-index"><div class="wrap"><h2>Index of all examples</h2><p class="lede">Every example sentence, with the concept it illustrates, the system it is about and what specNL says. Each one opens directly.</p>' +
+  '<div class="scroll"><table class="stack"><thead><tr><th>Sentence</th><th>Concept</th><th>System</th><th>Result</th></tr></thead><tbody>' +
+  DEMOS.flatMap(d => d.ex.map(e => '<tr><td><a href="#' + d.id + '-' + e.id + '">' + esc(e.text) + '</a></td><td>' + esc(conceptOf(d).name) + '</td><td>' + esc(d.name) + ' · ' + esc(d.system) + '</td><td class="' + (e.ok ? 'y' : 'n') + '" style="white-space:nowrap">' + (e.ok ? 'holds' : 'rejected') + '</td></tr>')).join('') +
+  '</tbody></table></div></div></section>';
+}
+
+/* ---------------------------------------------------------------- home */
+function home() {
+  return '<section class="band"><div class="wrap hero">' +
+  '<div><h1>Say it in English. Prove it in Iris.</h1>' +
+  '<p class="lede">specNL reads a specification written in plain English, checks that it makes sense for your system, explains in words when it does not, and produces the proof obligation, and the Rocq theorem, in the separation logic your system is already verified in.</p>' +
+  '<div class="cta"><a class="primary" href="#crash">Try an example</a><a class="second" href="#examples">All examples</a><a class="second" href="#how">How it works</a></div></div>' +
+  '<div class="flow fade" aria-label="One sentence through the pipeline">' +
+  [['English','After a crash, every block the transaction wrote durably still holds its value.'],
+   ['Parse','after_crash (every (λb. … durably …) (λb. holds b (its b value)))'],
+   ['Check','b : Dur(g) ── crash, uses NC(g) ──▸ b : Dur(g+1)   ✓'],
+   ['Iris','(' + W + ') ∗ NC 1 ⊢ post_crash (' + W + ')'],
+   ['Rocq','Theorem txn_durable_after_crash … Qed.']].map(([k,v]) => '<div class="stage"><b>' + k + '</b><div>' + esc(v) + '</div></div>').join('') +
+  '</div></div></section>' +
+  '<section class="band alt"><div class="wrap"><h2>Four concepts, one rule</h2><p class="lede">Every example on this site illustrates one of four concepts, each shown on a real system. <a href="#examples">See all examples</a>.</p><div class="demos">' +
+  CONCEPTS.map(c => { const ds = DEMOS.filter(d => d.concept === c.id); return '<a class="demo" href="#examples-' + c.id + '"><b style="font-size:20px">' + esc(c.name) + '</b><p>' + esc(c.blurb) + '</p><p class="ex">' + ds.map(d => esc(d.name) + ' · ' + esc(d.system.split(',')[0])).join('<br>') + '</p><span class="go2">' + ds.reduce((n, d) => n + d.ex.length, 0) + ' examples →</span></a>'; }).join('') +
+  '</div></div></section>' +
+  '<section class="band"><div class="wrap"><h2>What is new</h2><div class="three">' +
+  '<div><p class="big">Contexts are structure</p><p>A generation, an address space, a possibility in a story: each is a place the logic knows about, not an extra argument you have to thread by hand. Talking about the wrong place is a type error, caught before any proof.</p></div>' +
+  '<div><p class="big">Permissions are owned keys</p><p>Moving between places uses up a key: the crash token, the cr3 register. Keys cannot be copied, and specNL checks that once, for the whole system, so no proof can use a crash twice.</p></div>' +
+  '<div><p class="big">One rule for words and data</p><p>A resource survives a change exactly when a pronoun can still refer to it afterwards. The same rule decides both, so English and the proof cannot drift apart.</p></div>' +
+  '</div></div></section>';
+}
+
+/* ---------------------------------------------------------------- demo */
+function steps(d, e) {
+  const ok = e.ok;
+  return [
+    {name:'Declare', tone:'same', title:'Say what kind of system this is', plain:d.declare.plain, deep:d.declare.deep, label:'Declarations, and the signature they build', code:d.declare.code, result:'Written once for this system; every sentence on this page is checked against it.'},
+    {name:'Grammar', tone:'same', title:'Generate the grammar from those rules', plain:d.grammar.plain, deep:d.grammar.deep, label:'Generated grammar, the words of this page', code:d.grammar.code, result:'Nobody writes these entries by hand, so the grammar cannot disagree with the system.'},
+    {name:'Parse', tone:'ok', title:'Read the sentence', plain:e.parsePlain, deep:'Parsing inverts the English lexicon and returns an abstract term. A pronoun is a bound variable whose type records the context its antecedent was introduced in.', label:'Abstract term', code:e.parse, result:'Grammatical. Whether it is true of the system is the next step.'},
+    {name:'Check', tone: ok ? 'ok' : 'bad', title: ok ? 'Follow everything across the change' : 'Why it cannot hold', plain:e.checkPlain, deep:'The one rule: something introduced earlier is usable now only if a derivable step carries it across every context change since. Owned keys are used up by the steps that need them and are never copied.', label:'Derivation in DLK', code:e.check, result: ok ? 'Checked.' : 'Rejected, with the reason in English. Nothing goes further.'},
+    {name:'Iris', tone: ok ? 'ok' : 'bad', title: ok ? (e.irisLabel ? 'The meaning' : 'The proof obligation in Iris') : 'Nothing is produced',
+     plain: ok ? (e.irisLabel ? 'A sentence about a story, not a system, ends here: its meaning is the checked derivation.' : 'The checked derivation becomes an Iris statement over ' + d.system + '. Places become the system’s own contexts, keys become its own resources, and each step becomes the system’s own lemma.') : 'Because the check failed, there is no statement. A wrong claim stops here with a reason, instead of becoming an Iris goal that nobody can prove.',
+     deep:'The Iris interpretation sends each mode to a separation logic, ⊙ to ∗, each key to its Iris resource and each named step to an Iris proof; soundness turns the derivation into one entailment.',
+     label: ok ? (e.irisLabel || 'Iris statement') : 'Iris statement', code: ok ? e.iris : '(no derivation, so no statement)', result: ok ? e.irisSay : 'Stopped at the check.'},
+    {name:'Rocq', tone: ok ? 'ok' : 'bad', title: ok ? 'A theorem Rocq checks' : 'What to change',
+     plain: ok ? 'specNL writes a Rocq file. The proof is assembled from the derivation, the system’s own lemmas and the meaning of each word, and Rocq checks it.' + (e.irisLabel ? '' : ' Iris’s adequacy theorem then makes it a statement about real runs.') : e.fix + ', then check again.',
+     deep:'specNL itself is not trusted: either the soundness theorem is a Rocq function and this theorem an instance of it, or the printed statement must be definitionally equal to the interpretation. What you trust: Rocq, Iris, the target development, and that each word means what it says.',
+     label: ok ? 'Emitted Rocq' : 'Rocq', code: ok ? 'Theorem ' + e.thm + ' :\n  ' + (e.irisLabel ? 'meaning (' + e.thm + '_deriv)' : e.iris.split('\n\n')[0].replace(/\n/g, '\n  ')) + '.\nProof.\n  exact (dlk_sound ' + e.thm.split(' ')[0] + '_deriv).\nQed.' : '(nothing emitted)',
+     result: ok ? 'Closed under the global context: no axioms beyond the target development.' : 'The checker found the word that mattered.'}
+  ];
+}
+
+function demo(d) {
+  return '<section class="band"><div class="wrap">' +
+  '<p class="kicker"><a href="#examples">Examples</a> › <a href="#examples-' + d.concept + '">' + esc(conceptOf(d).name) + '</a> › ' + esc(d.name) + ' · ' + esc(d.system) + '</p><h1>' + esc(d.title) + '</h1><p class="lede">' + esc(d.lede) + '</p>' +
+  '<form class="ask" id="ask" autocomplete="off"><label for="q" class="note">Your sentence</label><input id="q" name="q" spellcheck="false" placeholder="' + esc(d.sample) + '"><button class="go" type="submit">Check</button></form>' +
+  '<div class="sugs" id="sugs" role="group" aria-label="Suggested sentences"></div>' +
+  '<details class="vocab note"><summary>Words this demo knows</summary>' + esc(d.vocab.split(' ').join(', ')) + '.</details>' +
+  '<div id="verdict"></div><div class="sent" id="sent"></div><div class="diagram" id="diagram"></div>' +
+  '</div></section>' +
+  '<section class="band alt"><div class="wrap"><h2>How specNL gets there</h2>' +
+  '<p class="lede">Six steps. The first two are written once per system; the other four run for each sentence.</p>' +
+  '<div class="tabs" id="tabs" role="tablist" aria-label="Steps"></div><div id="card"></div>' +
+  '<div class="pager"><button id="prev" type="button">← Previous</button><button id="next" class="next" type="button">Next</button></div>' +
+  '</div></section>';
+}
+
+function demoTop(d) {
+  const un = S.unknown[d.id], vocab = new Set(d.vocab.split(' '));
+  $('sugs').innerHTML = '<span class="note" style="margin:0">Try:</span>' + d.ex.map((e, i) =>
+    '<button type="button" class="sug" data-i="' + i + '" title="' + esc(e.text) + '" aria-pressed="' + (un === null && i === S.ex[d.id]) + '">' + esc(e.short) +
+    '<i class="' + (e.ok ? 'y' : 'n') + '">' + (e.ok ? 'holds' : 'rejected') + '</i></button>').join('');
+  if (un !== null) {
+    const bad = un.filter(w => !vocab.has(w));
+    $('verdict').innerHTML = '<div class="verdict unk fade"><strong>Not covered</strong><span>' +
+      (!un.length ? 'Type a sentence first, or pick one of the suggestions.'
+       : (bad.length ? 'This demo’s grammar has no ' + (bad.length > 1 ? 'words ' : 'word ') + bad.map(w => '“' + esc(w) + '”').join(', ') + '. '
+                     : 'All these words are known, but not in this arrangement. ') + 'specNL says so instead of guessing. Pick a suggestion, or change the highlighted words.') + '</span></div>';
+    $('sent').innerHTML = un.map(w => '<span class="w ' + (vocab.has(w) ? 'plain' : 'unknown') + '"><b>' + esc(w) + '</b>' + (vocab.has(w) ? '' : '<small>not in the grammar</small>') + '</span>').join('');
+    $('diagram').innerHTML = '';
+    return;
+  }
+  const e = d.ex[S.ex[d.id]];
+  $('verdict').innerHTML = '<div class="verdict ' + (e.ok ? 'ok' : 'bad') + ' fade"><strong>' + (e.ok ? 'Holds' : 'Rejected') + '</strong><span>' + esc(e.say) + '</span>' +
+    (e.ok ? '' : '<button type="button" class="fix" id="fix">' + esc(e.fix) + '</button>') + '</div>';
+  $('sent').innerHTML = e.words.map(([t, c, l]) => '<span class="w ' + c + '"><b>' + esc(t) + '</b>' + (l ? '<small>' + esc(l) + '</small>' : '') + '</span>').join('');
+  $('diagram').innerHTML = e.diagram.map(x => x.arrow
+    ? '<div class="arrowbox"><b>' + esc(x.label) + '</b><div class="arrow" aria-hidden="true"></div>' + esc(x.sub) + '</div>'
+    : '<div class="col fade"><h3>' + esc(x.title) + '</h3>' + x.items.map(([c, t, m]) => '<div class="item ' + c + '"><span class="dot" aria-hidden="true"></span><span>' + esc(t) + '</span>' + (m ? '<em>' + esc(m) + '</em>' : '') + '</div>').join('') + '</div>').join('');
+  const f = $('fix'); if (f) f.onclick = () => pickEx(d, d.ex.findIndex(x => x.id === e.fixTo));
+}
+
+function demoSteps(d) {
+  const e = d.ex[S.ex[d.id]], st = steps(d, e), k = S.step[d.id], x = st[k];
+  $('tabs').innerHTML = st.map((s, i) => '<button type="button" role="tab" class="tab' + (!e.ok && i > 2 ? ' off' : '') + '" aria-selected="' + (i === k) + '" data-s="' + i + '">' + esc(s.name) + '</button>').join('');
+  $('card').innerHTML = '<div class="card fade"><div><p class="note" style="margin:0 0 4px">Step ' + (k + 1) + ' of 6 · ' + esc(e.text) + '</p><h3 style="font-size:24px;line-height:1.2;margin:0 0 12px">' + esc(x.title) + '</h3><p>' + esc(x.plain) + '</p>' +
+    '<details><summary>In the calculus</summary><p>' + esc(x.deep) + '</p></details></div>' +
+    '<div><div class="art"><header><span>' + esc(x.label) + '</span><button type="button" id="copy">Copy</button></header><pre>' + esc(x.code) + '</pre></div>' +
+    '<div class="say ' + x.tone + '">' + esc(x.result) + '</div></div></div>';
+  $('prev').disabled = k === 0;
+  $('next').textContent = k === 5 ? 'Back to the start' : 'Next: ' + st[k + 1].name + ' →';
+  $('copy').onclick = ev => { const b = ev.currentTarget; navigator.clipboard?.writeText(x.code).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Copy failed'; }); };
+}
+
+function pickEx(d, i) {
+  S.ex[d.id] = i; S.unknown[d.id] = null; S.step[d.id] = 3;
+  history.replaceState(null, '', '#' + d.id + '-' + d.ex[i].id);
+  $('q').value = d.ex[i].text; demoTop(d); demoSteps(d);
+}
+
+function bindDemo(d) {
+  $('ask').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const n = norm($('q').value), i = d.ex.findIndex(e => norm(e.text) === n);
+    if (i >= 0) return pickEx(d, i);
+    S.unknown[d.id] = n ? n.split(' ') : []; demoTop(d);
+  });
+  $('sugs').addEventListener('click', ev => { const b = ev.target.closest('.sug'); if (b) pickEx(d, +b.dataset.i); });
+  $('tabs').addEventListener('click', ev => { const b = ev.target.closest('.tab'); if (b) { S.step[d.id] = +b.dataset.s; demoSteps(d); } });
+  $('prev').onclick = () => { if (S.step[d.id] > 0) { S.step[d.id]--; demoSteps(d); } };
+  $('next').onclick = () => { S.step[d.id] = S.step[d.id] === 5 ? 0 : S.step[d.id] + 1; demoSteps(d); };
+  $('q').value = S.unknown[d.id] === null ? d.ex[S.ex[d.id]].text : '';
+  demoTop(d); demoSteps(d);
+}
+
+/* ---------------------------------------------------------------- how */
+const RESULTS = [
+  ['Cut and identity','Derivations compose, and every type proves itself, for every system signature.','calculus'],
+  ['Key linearity','In a key-linear signature, no derivation can increase the number of keys: a crash token or a cr3 register is never copied.','calculus'],
+  ['Decidable equality','Whether two derivations are equal is decidable, by normalisation, for signatures whose 2-cells factor through substitutions.','calculus'],
+  ['Soundness in Iris','Every derivation yields an Iris proof of its interpreted statement, for any system whose steps are Iris updates.','semantics'],
+  ['Keys are linear in Iris','No interpreted proof uses an exclusive key resource twice.','semantics'],
+  ['Elaboration preserves typing','Every sentence the grammar accepts is sent to a well-typed derivation; checked once per word.','grammar'],
+  ['One rule','Accessibility of pronouns (DRT’s predictions) and survival of resources (Perennial’s crash) are the same rule.','grammar'],
+  ['Sharing is persistence','A shared argument is well typed exactly when its kind admits copying.','grammar'],
+  ['Readings are schedules','Readings that differ in the order of two context changes are different derivations, told apart by the model.','grammar']
+];
+function how() {
+  return '<section class="band"><div class="wrap"><p class="kicker">How it works</p><h1>From a sentence to a checked theorem</h1>' +
+  '<p class="lede">specNL is built on DLK, a dependent type theory in which contexts are structure and the permission to move between them is an owned key. Everything below is mechanised in Rocq.</p>' +
+  '<div class="pipe">' + [['Declarations','A few fixed sentences describe the system: its places, its resources, its steps and keys.'],
+    ['Signature','The declarations build the signature Σ, checked to be key-linear.'],
+    ['Grammar','An abstract categorial grammar is generated from Σ: nobody writes it by hand.'],
+    ['Parse','A certified parser turns English into abstract terms, one per reading.'],
+    ['Check','Each term elaborates to a DLK derivation, or to a reason in English why it cannot.'],
+    ['Iris','The derivation is interpreted in the system’s own Iris development.'],
+    ['Rocq','A theorem is emitted and checked; Iris adequacy lifts it to real executions.']].map(([a,b]) => '<div><b>' + a + '</b><span>' + b + '</span></div>').join('') + '</div></div></section>' +
+  '<section class="band alt"><div class="wrap"><h2>The results it rests on</h2><div class="scroll"><table class="stack"><thead><tr><th>Result</th><th>What it says</th><th>Layer</th><th>Status</th></tr></thead><tbody>' +
+  RESULTS.map(([a,b,c]) => '<tr><td><b>' + a + '</b></td><td>' + b + '</td><td>' + c + '</td><td class="mark">✓ Rocq</td></tr>').join('') +
+  '</tbody></table></div></div></section>' +
+  '<section class="band"><div class="wrap"><h2>What you have to trust</h2><div class="three">' +
+  '<div><p class="big">Rocq’s kernel</p><p>Every theorem specNL emits is checked by it; specNL itself is outside the trusted base.</p></div>' +
+  '<div><p class="big">Your system’s development</p><p>Iris and the target development (Perennial, x64iris, …) supply the definitions the sentences are about.</p></div>' +
+  '<div><p class="big">The dictionary</p><p>That each content word means what you intend. No proof can establish that; specNL keeps it to a short, reviewable list per system.</p></div>' +
+  '</div></div></section>';
+}
+
+/* ---------------------------------------------------------------- router */
+function route() {
+  let h = location.hash.slice(1), anchor = null;
+  if (h.startsWith('examples-')) { anchor = h; h = 'examples'; }
+  for (const x of DEMOS) if (h.startsWith(x.id + '-')) {
+    const i = x.ex.findIndex(e => x.id + '-' + e.id === h);
+    if (i >= 0) { S.ex[x.id] = i; S.unknown[x.id] = null; S.step[x.id] = 3; h = x.id; }
+  }
+  S.page = PAGES.includes(h) ? h : 'home';
+  links();
+  const d = DEMOS.find(x => x.id === S.page);
+  $('main').innerHTML = S.page === 'home' ? home() : S.page === 'how' ? how() : S.page === 'examples' ? examples() : demo(d);
+  if (d) bindDemo(d);
+  document.title = S.page === 'home' ? 'specNL' : 'specNL · ' + (d ? d.name : S.page === 'how' ? 'How it works' : 'Examples');
+  const target = anchor && document.getElementById(anchor);
+  if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
